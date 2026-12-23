@@ -1,0 +1,24 @@
+
+name: CRM Background Workflow Scheduler
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  run-scheduled-workflows:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger CRM scheduled workflows
+        run: |
+          curl --fail-with-body --show-error --silent \
+            --max-time 180 \
+            --retry 2 \
+            --retry-delay 10 \
+            -X POST \
+            "https://crm-app-ycq7.onrender.com/api/internal/automation/cron" \
+            -H "Authorization: Bearer ${{ secrets.AUTOMATION_CRON_SECRET }}" \
+            -H "Content-Type: application/json"
+            
